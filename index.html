@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gesture Tic-Tac-Toe</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Video element (hidden, used for camera feed) -->
+        <video id="video" autoplay playsinline></video>
+
+        <!-- Canvas for drawing video + overlays -->
+        <canvas id="canvas"></canvas>
+
+        <!-- UI Overlay -->
+        <div id="ui-overlay">
+            <!-- Loading indicator -->
+            <div id="loading">
+                <div class="spinner"></div>
+                <p>Initializing camera...</p>
+            </div>
+
+            <!-- Camera error message -->
+            <div id="camera-error" class="hidden">
+                <h2>Camera Access Required</h2>
+                <p>
+                    This game needs access to your camera for hand tracking.<br><br>
+                    Please allow camera access when prompted, or check your browser settings.
+                </p>
+            </div>
+
+            <!-- Welcome Screen -->
+            <div id="welcome-screen" class="screen hidden">
+                <h1>Gesture Tic-Tac-Toe</h1>
+                <p class="subtitle">Play with your hands in the air!</p>
+
+                <button id="start-button" class="gesture-button">
+                    Start Game
+                    <div class="progress-ring"></div>
+                </button>
+
+                <p class="instructions">
+                    <strong>Setup Tips:</strong><br>
+                    Place your laptop on a stable surface.<br>
+                    Both players should be visible to the camera.<br>
+                    Good lighting helps with hand detection.<br><br>
+                    <strong>Point at button for 1.5s</strong> to select
+                </p>
+            </div>
+
+            <!-- Calibration Screen -->
+            <div id="calibration-screen" class="screen hidden">
+                <h2>Hand Detection</h2>
+                <p>Show both hands to the camera</p>
+
+                <div class="hand-indicators">
+                    <div id="hand-left" class="hand-indicator">
+                        <div class="icon">X</div>
+                        <div class="label">Player X</div>
+                        <div class="status">Waiting...</div>
+                    </div>
+                    <div id="hand-right" class="hand-indicator">
+                        <div class="icon">O</div>
+                        <div class="label">Player O</div>
+                        <div class="status">Waiting...</div>
+                    </div>
+                </div>
+
+                <button id="ready-button" class="gesture-button" style="display: none;">
+                    Ready to Play
+                    <div class="progress-ring"></div>
+                </button>
+
+                <p class="instructions">
+                    <strong>Player X:</strong> Left side (Victory V to select, Thumbs up to confirm)<br>
+                    <strong>Player O:</strong> Right side (OK sign to select, Thumbs up to confirm)<br><br>
+                    <strong>Two-step selection:</strong> Make gesture over cell, then thumbs up!
+                </p>
+            </div>
+
+            <!-- Game Screen -->
+            <div id="game-screen" class="screen hidden">
+                <!-- Turn Indicator -->
+                <div id="turn-indicator">
+                    <span>Current Turn:</span>
+                    <span id="turn-symbol" class="player-symbol x">X</span>
+                    <span id="gesture-hint" class="gesture-hint">Make Victory (V) sign to mark</span>
+                </div>
+
+                <!-- Player Labels -->
+                <div class="player-label left">
+                    <strong>X</strong><br>
+                    <small>Victory V + Thumbs up</small>
+                </div>
+                <div class="player-label right">
+                    <strong>O</strong><br>
+                    <small>OK Sign + Thumbs up</small>
+                </div>
+
+                <!-- Game Grid -->
+                <div id="game-grid">
+                    <div class="grid-cell" data-index="0"></div>
+                    <div class="grid-cell" data-index="1"></div>
+                    <div class="grid-cell" data-index="2"></div>
+                    <div class="grid-cell" data-index="3"></div>
+                    <div class="grid-cell" data-index="4"></div>
+                    <div class="grid-cell" data-index="5"></div>
+                    <div class="grid-cell" data-index="6"></div>
+                    <div class="grid-cell" data-index="7"></div>
+                    <div class="grid-cell" data-index="8"></div>
+                </div>
+
+                <!-- Restart Button -->
+                <button id="restart-button" class="gesture-button">
+                    Restart
+                    <div class="progress-ring"></div>
+                </button>
+
+                <!-- Hand Lost Warning -->
+                <div id="hand-warning">
+                    No hands detected - show your hand to the camera
+                </div>
+
+                <!-- Gesture Alert -->
+                <div id="gesture-alert" class="hidden">
+                    First select a cell with V or OK sign!
+                </div>
+
+                <!-- Game Over Overlay -->
+                <div id="game-over-overlay" class="hidden">
+                    <h2 id="winner-text">Winner!</h2>
+                    <div id="winner-symbol" class="winner x">X</div>
+                    <p class="play-again-hint">Hover over Restart button to play again</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MediaPipe Dependencies -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+    <!-- Game Scripts -->
+    <script src="gestures.js"></script>
+    <script src="handTracking.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,538 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #1a1a2e;
+    color: white;
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+}
+
+/* Main container */
+#app {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* Video and Canvas layers */
+#video {
+    display: none;
+}
+
+#canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* UI Overlay */
+#ui-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 10;
+}
+
+#ui-overlay > * {
+    pointer-events: auto;
+}
+
+/* Screens */
+.screen {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.3s ease;
+}
+
+.screen.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Welcome Screen */
+#welcome-screen {
+    background: rgba(0, 0, 0, 0.7);
+}
+
+#welcome-screen h1 {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+}
+
+#welcome-screen .subtitle {
+    font-size: 1.2rem;
+    color: #888;
+    margin-bottom: 3rem;
+}
+
+#welcome-screen .instructions {
+    font-size: 1rem;
+    color: #aaa;
+    max-width: 500px;
+    text-align: center;
+    line-height: 1.6;
+    margin-top: 2rem;
+}
+
+/* Gesture Buttons */
+.gesture-button {
+    padding: 20px 60px;
+    font-size: 1.5rem;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 50px;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.gesture-button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.2);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+}
+
+.gesture-button.hovering::before {
+    transform: scaleX(var(--hover-progress, 0));
+}
+
+.gesture-button.active {
+    transform: scale(1.1);
+    box-shadow: 0 0 30px rgba(102, 126, 234, 0.8);
+}
+
+.gesture-button .progress-ring {
+    position: absolute;
+    top: -5px;
+    left: -5px;
+    width: calc(100% + 10px);
+    height: calc(100% + 10px);
+    border-radius: 55px;
+    border: 3px solid transparent;
+    border-top-color: #fff;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.gesture-button.hovering .progress-ring {
+    opacity: 1;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
+
+/* Calibration Screen */
+#calibration-screen {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+#calibration-screen h2 {
+    font-size: 2.5rem;
+    margin-bottom: 2rem;
+}
+
+.hand-indicators {
+    display: flex;
+    gap: 100px;
+    margin: 2rem 0;
+}
+
+.hand-indicator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 3px solid rgba(255, 255, 255, 0.2);
+    min-width: 200px;
+    transition: all 0.3s ease;
+}
+
+.hand-indicator.detected {
+    border-color: #4ade80;
+    background: rgba(74, 222, 128, 0.2);
+}
+
+.hand-indicator .icon {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+.hand-indicator .label {
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.hand-indicator .status {
+    font-size: 1rem;
+    color: #888;
+    margin-top: 0.5rem;
+}
+
+.hand-indicator.detected .status {
+    color: #4ade80;
+}
+
+/* Game Screen */
+#game-screen {
+    background: transparent;
+}
+
+/* Turn Indicator */
+#turn-indicator {
+    position: absolute;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 15px 40px;
+    background: rgba(0, 0, 0, 0.8);
+    border-radius: 30px;
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+#turn-indicator .player-symbol {
+    font-size: 2rem;
+    font-weight: bold;
+}
+
+#turn-indicator .player-symbol.x {
+    color: #ef4444;
+}
+
+#turn-indicator .player-symbol.o {
+    color: #3b82f6;
+}
+
+#turn-indicator .gesture-hint {
+    color: #888;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+#turn-indicator .gesture-hint.confirm-hint {
+    color: #4ade80;
+    font-weight: bold;
+    animation: hintPulse 1s ease infinite;
+}
+
+@keyframes hintPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.6; }
+}
+
+/* Game Grid */
+#game-grid {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 10px;
+    width: 450px;
+    height: 450px;
+}
+
+.grid-cell {
+    background: rgba(255, 255, 255, 0.35);
+    border: 3px solid rgba(255, 255, 255, 0.5);
+    border-radius: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+    font-weight: bold;
+    transition: all 0.2s ease;
+    cursor: default;
+}
+
+.grid-cell.hovering {
+    background: rgba(255, 255, 100, 0.4);
+    border-color: #ffff00;
+    transform: scale(1.1);
+    box-shadow: 0 0 30px rgba(255, 255, 0, 0.6);
+    transition: all 0.05s ease; /* Fast transition when entering hover */
+}
+
+.grid-cell:not(.hovering) {
+    transition: all 0.1s ease; /* Quick reset when leaving */
+}
+
+.grid-cell.x {
+    color: #ef4444;
+    text-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+}
+
+.grid-cell.o {
+    color: #3b82f6;
+    text-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+}
+
+.grid-cell.winning {
+    animation: pulse 0.5s ease infinite alternate;
+}
+
+.grid-cell.staged {
+    background: rgba(74, 222, 128, 0.3);
+    border-color: #4ade80;
+    transform: scale(1.08);
+    box-shadow: 0 0 25px rgba(74, 222, 128, 0.5);
+}
+
+.grid-cell.confirming {
+    animation: confirmPulse 0.3s ease infinite;
+}
+
+@keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.1); }
+}
+
+@keyframes confirmPulse {
+    0% { transform: scale(1.08); box-shadow: 0 0 25px rgba(74, 222, 128, 0.5); }
+    50% { transform: scale(1.12); box-shadow: 0 0 40px rgba(74, 222, 128, 0.8); }
+    100% { transform: scale(1.08); box-shadow: 0 0 25px rgba(74, 222, 128, 0.5); }
+}
+
+/* Confirmation Progress */
+.grid-cell .confirm-progress {
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.grid-cell .confirm-progress .bar {
+    height: 100%;
+    background: #4ade80;
+    transition: width 0.1s linear;
+}
+
+/* Restart Button */
+#restart-button {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    padding: 15px 30px;
+    font-size: 1.1rem;
+    background: rgba(239, 68, 68, 0.8);
+    border: none;
+    border-radius: 30px;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    z-index: 100;
+}
+
+#restart-button.hovering {
+    transform: scale(1.1);
+    background: rgba(239, 68, 68, 1);
+    box-shadow: 0 0 20px rgba(239, 68, 68, 0.5);
+}
+
+/* Gesture Alert */
+#gesture-alert {
+    position: absolute;
+    top: 100px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 15px 30px;
+    background: rgba(251, 191, 36, 0.95);
+    color: #000;
+    border-radius: 10px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    z-index: 100;
+    animation: alertBounce 0.5s ease;
+}
+
+#gesture-alert.hidden {
+    display: none;
+}
+
+@keyframes alertBounce {
+    0% { transform: translateX(-50%) scale(0.8); opacity: 0; }
+    50% { transform: translateX(-50%) scale(1.1); }
+    100% { transform: translateX(-50%) scale(1); opacity: 1; }
+}
+
+/* Game Over Overlay - More transparent so you can see your hands */
+#game-over-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+}
+
+#game-over-overlay.hidden {
+    display: none;
+}
+
+#game-over-overlay h2 {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+}
+
+#game-over-overlay .winner {
+    font-size: 8rem;
+    font-weight: bold;
+    margin: 1rem 0;
+}
+
+#game-over-overlay .winner.x {
+    color: #ef4444;
+    text-shadow: 0 0 40px rgba(239, 68, 68, 0.8);
+}
+
+#game-over-overlay .winner.o {
+    color: #3b82f6;
+    text-shadow: 0 0 40px rgba(59, 130, 246, 0.8);
+}
+
+#game-over-overlay .winner.tie {
+    color: #a855f7;
+    text-shadow: 0 0 40px rgba(168, 85, 247, 0.8);
+}
+
+#game-over-overlay .play-again-hint {
+    font-size: 1.2rem;
+    color: #888;
+    margin-top: 2rem;
+}
+
+/* Player Labels */
+.player-label {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.7);
+    border-radius: 15px;
+    font-size: 1.5rem;
+    font-weight: bold;
+}
+
+.player-label.left {
+    left: 20px;
+    border-left: 5px solid #ef4444;
+}
+
+.player-label.right {
+    right: 20px;
+    border-right: 5px solid #3b82f6;
+}
+
+/* Hand Lost Warning */
+#hand-warning {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 15px 30px;
+    background: rgba(239, 68, 68, 0.9);
+    border-radius: 10px;
+    font-size: 1.2rem;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+#hand-warning.visible {
+    opacity: 1;
+}
+
+/* Loading Indicator */
+#loading {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.5rem;
+    color: #888;
+}
+
+#loading .spinner {
+    width: 50px;
+    height: 50px;
+    border: 4px solid rgba(255, 255, 255, 0.2);
+    border-top-color: #667eea;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 1rem;
+}
+
+/* Camera Error */
+#camera-error {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    padding: 40px;
+    background: rgba(239, 68, 68, 0.2);
+    border: 2px solid #ef4444;
+    border-radius: 20px;
+    max-width: 500px;
+}
+
+#camera-error.hidden {
+    display: none;
+}
+
+#camera-error h2 {
+    color: #ef4444;
+    margin-bottom: 1rem;
+}
+
+#camera-error p {
+    color: #ccc;
+    line-height: 1.6;
+}
