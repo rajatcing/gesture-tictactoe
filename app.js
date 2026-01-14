@@ -245,7 +245,14 @@ class TicTacToeGame {
 
         if (!playerHand) {
             this.clearCellHovers();
-            // Don't reset staged cell if hand temporarily lost
+            // Reset gesture staging progress
+            this.resetGestureStaging();
+
+            // User requested: Instant removal of staged selection when hand is removed
+            if (this.stagedCell !== null) {
+                this.clearStagedCell();
+                this.updateTurnIndicator(); // Reset hint text
+            }
             return;
         }
 
