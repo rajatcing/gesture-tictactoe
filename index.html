@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gesture Tic-Tac-Toe</title>
     <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
     <div id="app">
         <!-- Video element (hidden, used for camera feed) -->
@@ -131,8 +133,21 @@
                 <!-- Game Over Overlay -->
                 <div id="game-over-overlay" class="hidden">
                     <h2 id="winner-text">Winner!</h2>
+
+                    <div id="winning-moment-container" class="moment-container hidden">
+                        <img id="winning-photo" src="" alt="Winning Moment">
+                        <div class="photo-frame"></div>
+                    </div>
+
                     <div id="winner-symbol" class="winner x">X</div>
-                    <p class="play-again-hint">Hover over Restart button to play again</p>
+
+                    <div id="game-over-actions" class="actions-row hidden">
+                        <button id="download-moment" class="action-btn download">
+                            <span>📸 Download Photo</span>
+                        </button>
+                    </div>
+
+                    <p class="play-again-hint">Hover over <strong>Restart</strong> button to play again</p>
                 </div>
             </div>
         </div>
@@ -140,13 +155,19 @@
 
     <!-- MediaPipe Dependencies -->
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js"
+        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"
+        crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+    <!-- Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
 
     <!-- Game Scripts -->
     <script src="gestures.js"></script>
     <script src="handTracking.js"></script>
     <script src="app.js"></script>
 </body>
+
 </html>

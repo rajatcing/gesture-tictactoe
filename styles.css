@@ -45,7 +45,7 @@ body {
     z-index: 10;
 }
 
-#ui-overlay > * {
+#ui-overlay>* {
     pointer-events: auto;
 }
 
@@ -149,7 +149,9 @@ body {
 }
 
 @keyframes spin {
-    100% { transform: rotate(360deg); }
+    100% {
+        transform: rotate(360deg);
+    }
 }
 
 /* Calibration Screen */
@@ -252,8 +254,15 @@ body {
 }
 
 @keyframes hintPulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.6; }
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.6;
+    }
 }
 
 /* Game Grid */
@@ -288,11 +297,13 @@ body {
     border-color: #ffff00;
     transform: scale(1.1);
     box-shadow: 0 0 30px rgba(255, 255, 0, 0.6);
-    transition: all 0.05s ease; /* Fast transition when entering hover */
+    transition: all 0.05s ease;
+    /* Fast transition when entering hover */
 }
 
 .grid-cell:not(.hovering) {
-    transition: all 0.1s ease; /* Quick reset when leaving */
+    transition: all 0.1s ease;
+    /* Quick reset when leaving */
 }
 
 .grid-cell.x {
@@ -321,14 +332,30 @@ body {
 }
 
 @keyframes pulse {
-    from { transform: scale(1); }
-    to { transform: scale(1.1); }
+    from {
+        transform: scale(1);
+    }
+
+    to {
+        transform: scale(1.1);
+    }
 }
 
 @keyframes confirmPulse {
-    0% { transform: scale(1.08); box-shadow: 0 0 25px rgba(74, 222, 128, 0.5); }
-    50% { transform: scale(1.12); box-shadow: 0 0 40px rgba(74, 222, 128, 0.8); }
-    100% { transform: scale(1.08); box-shadow: 0 0 25px rgba(74, 222, 128, 0.5); }
+    0% {
+        transform: scale(1.08);
+        box-shadow: 0 0 25px rgba(74, 222, 128, 0.5);
+    }
+
+    50% {
+        transform: scale(1.12);
+        box-shadow: 0 0 40px rgba(74, 222, 128, 0.8);
+    }
+
+    100% {
+        transform: scale(1.08);
+        box-shadow: 0 0 25px rgba(74, 222, 128, 0.5);
+    }
 }
 
 /* Confirmation Progress */
@@ -393,9 +420,19 @@ body {
 }
 
 @keyframes alertBounce {
-    0% { transform: translateX(-50%) scale(0.8); opacity: 0; }
-    50% { transform: translateX(-50%) scale(1.1); }
-    100% { transform: translateX(-50%) scale(1); opacity: 1; }
+    0% {
+        transform: translateX(-50%) scale(0.8);
+        opacity: 0;
+    }
+
+    50% {
+        transform: translateX(-50%) scale(1.1);
+    }
+
+    100% {
+        transform: translateX(-50%) scale(1);
+        opacity: 1;
+    }
 }
 
 /* Game Over Overlay - More transparent so you can see your hands */
@@ -405,12 +442,14 @@ body {
     left: 0;
     width: 100%;
     height: 100%;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(0, 0, 0, 0.85);
+    /* Darker for better photo visibility */
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     z-index: 50;
+    backdrop-filter: blur(5px);
 }
 
 #game-over-overlay.hidden {
@@ -420,33 +459,109 @@ body {
 #game-over-overlay h2 {
     font-size: 4rem;
     margin-bottom: 1rem;
+    background: linear-gradient(to right, #fff, #bbb);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* Winning Moment Photo */
+.moment-container {
+    position: relative;
+    width: 320px;
+    height: 240px;
+    margin: 10px 0;
+    transform: rotate(-3deg);
+    transition: transform 0.3s ease;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    background: white;
+    padding: 10px 10px 40px 10px;
+    /* Polaroid style */
+    border-radius: 4px;
+    animation: dropIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.moment-container.hidden {
+    display: none;
+}
+
+.moment-container:hover {
+    transform: rotate(0deg) scale(1.05);
+    z-index: 10;
+}
+
+#winning-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 1px solid #ddd;
+    background: #000;
+}
+
+@keyframes dropIn {
+    0% {
+        transform: translateY(-500px) rotate(20deg);
+        opacity: 0;
+    }
+
+    100% {
+        transform: translateY(0) rotate(-3deg);
+        opacity: 1;
+    }
 }
 
 #game-over-overlay .winner {
-    font-size: 8rem;
+    font-size: 4rem;
+    /* Smaller to fit photo */
     font-weight: bold;
     margin: 1rem 0;
 }
 
-#game-over-overlay .winner.x {
-    color: #ef4444;
-    text-shadow: 0 0 40px rgba(239, 68, 68, 0.8);
+/* Action Buttons */
+.actions-row {
+    display: flex;
+    gap: 20px;
+    margin-top: 10px;
 }
 
-#game-over-overlay .winner.o {
-    color: #3b82f6;
-    text-shadow: 0 0 40px rgba(59, 130, 246, 0.8);
+.actions-row.hidden {
+    display: none;
 }
 
-#game-over-overlay .winner.tie {
-    color: #a855f7;
-    text-shadow: 0 0 40px rgba(168, 85, 247, 0.8);
+.action-btn {
+    padding: 12px 25px;
+    font-size: 1.1rem;
+    border: none;
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.action-btn.download {
+    background: #4ade80;
+    color: #064e3b;
+    box-shadow: 0 4px 15px rgba(74, 222, 128, 0.4);
+}
+
+.action-btn.download:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(74, 222, 128, 0.6);
+}
+
+.action-btn:active {
+    transform: translateY(0);
 }
 
 #game-over-overlay .play-again-hint {
-    font-size: 1.2rem;
-    color: #888;
+    font-size: 1rem;
+    color: #aaa;
     margin-top: 2rem;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 8px 20px;
+    border-radius: 20px;
 }
 
 /* Player Labels */

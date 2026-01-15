@@ -70,8 +70,15 @@ class TicTacToeGame {
             winnerText: document.getElementById('winner-text'),
             winnerSymbol: document.getElementById('winner-symbol'),
             handWarning: document.getElementById('hand-warning'),
-            gestureAlert: document.getElementById('gesture-alert')
+            gestureAlert: document.getElementById('gesture-alert'),
+            winningMomentContainer: document.getElementById('winning-moment-container'),
+            winningPhoto: document.getElementById('winning-photo'),
+            gameOverActions: document.getElementById('game-over-actions'),
+            downloadBtn: document.getElementById('download-moment')
         };
+
+        // DOM Event Listeners
+        this.elements.downloadBtn.addEventListener('click', () => this.downloadMoment());
 
         // Alert timeout tracker
         this.alertTimeout = null;
@@ -374,6 +381,11 @@ class TicTacToeGame {
         this.confirmStartTime = null;
         this.gestureStartTime = null;
         this.currentGesture = null;
+
+        // Hide celebration elements
+        this.elements.winningMomentContainer.classList.add('hidden');
+        this.elements.gameOverActions.classList.add('hidden');
+        this.elements.winningPhoto.src = '';
     }
 
     getCellFromPosition(pointer) {
@@ -613,6 +625,12 @@ class TicTacToeGame {
     showGameOver() {
         this.elements.gameOverOverlay.classList.remove('hidden');
 
+        // Capture the moment!
+        this.captureMoment();
+
+        // Trigger confetti celebration
+        this.triggerConfetti();
+
         if (this.winner === 'TIE') {
             this.elements.winnerText.textContent = "It's a Tie!";
             this.elements.winnerSymbol.textContent = '=';
@@ -622,6 +640,46 @@ class TicTacToeGame {
             this.elements.winnerSymbol.textContent = this.winner;
             this.elements.winnerSymbol.className = 'winner ' + this.winner.toLowerCase();
         }
+    }
+
+    captureMoment() {
+        // Draw the current video frame to the canvas (without landmarks if possible, or with them is fine too)
+        // Actually, capturing what's currently on the canvas (video + overlay) is best for context
+        const dataUrl = this.elements.canvas.toDataURL('image/jpeg', 0.8);
+
+        // Show the photo
+        this.elements.winningPhoto.src = dataUrl;
+        this.elements.winningMomentContainer.classList.remove('hidden');
+        this.elements.gameOverActions.classList.remove('hidden');
+    }
+
+    triggerConfetti() {
+        const duration = 3000;
+        const animationEnd = Date.now() + duration;
+        const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 100 };
+
+        const randomInRange = (min, max) => Math.random() * (max - min) + min;
+
+        const interval = setInterval(() => {
+            const timeLeft = animationEnd - Date.now();
+
+            if (timeLeft <= 0) {
+                return clearInterval(interval);
+            }
+
+            const particleCount = 50 * (timeLeft / duration);
+
+            // multiple origins
+            confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 } }));
+            confetti(Object.assign({}, defaults, { particleCount, origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 } }));
+        }, 250);
+    }
+
+    downloadMoment() {
+        const link = document.createElement('a');
+        link.download = `tic-tac-toe-winner-${Date.now()}.jpg`;
+        link.href = this.elements.winningPhoto.src;
+        link.click();
     }
 
     processGameOverScreen(hands) {
